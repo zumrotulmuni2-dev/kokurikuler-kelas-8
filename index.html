@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Penilaian Kokurikuler</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f0f4f8;
+    color: #2c3e50;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: white;
+    padding: 20px 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { font-size: 20px; }
+  header .subtitle { font-size: 13px; opacity: 0.9; }
+
+  /* NAV */
+  nav {
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 20px;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav button {
+    background: none;
+    border: none;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  nav button:hover { color: #16a34a; background: #f0fdf4; }
+  nav button.active {
+    color: #16a34a;
+    border-bottom-color: #16a34a;
+  }
+
+  /* MAIN */
+  main { padding: 24px; max-width: 1400px; margin: auto; }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  h2 { color: #15803d; margin-bottom: 16px; font-size: 22px; }
+  h3 { color: #166534; margin: 18px 0 10px; font-size: 17px; }
+
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+  }
+
+  /* FORM */
+  label {
+    display: block;
+    margin: 12px 0 4px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #334155;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border 0.2s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22,163,74,0.1);
+  }
+
+  .btn {
+    background: #16a34a;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-right: 6px;
+    margin-top: 8px;
+  }
+  .btn:hover { background: #15803d; transform: translateY(-1px); }
+  .btn.secondary { background: #64748b; }
+  .btn.secondary:hover { background: #475569; }
+  .btn.danger { background: #dc2626; }
+  .btn.danger:hover { background: #b91c1c; }
+  .btn.blue { background: #2563eb; }
+  .btn.blue:hover { background: #1d4ed8; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* STAT CARDS */
+  .stat {
+    background: white;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-left: 4px solid #16a34a;
+  }
+  .stat .num { font-size: 28px; font-weight: 700; color: #15803d; }
+  .stat .lbl { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: white;
+  }
+  th, td {
+    padding: 8px 6px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  th {
+    background: #f0fdf4;
+    color: #166534;
+    font-weight: 700;
+    font-size: 12px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+  }
+  td.center { text-align: center; }
+  tr:nth-child(even) { background: #fafafa; }
+  tr:hover { background: #f0fdf4; }
+
+  /* INPUT NILAI */
+  .nilai-input {
+    width: 55px;
+    padding: 6px 4px;
+    text-align: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nilai-input:focus { border-color: #16a34a; outline: none; }
+  .nilai-akhir {
+    font-weight: 700;
+    color: #15803d;
+    background: #f0fdf4;
+    padding: 6px;
+    border-radius: 4px;
+    display: inline-block;
+    min-width: 50px;
+    text-align: center;
+  }
+  .table-scroll { overflow-x: auto; border-radius: 8px; }
+  .table-scroll table { min-width: 1200px; }
+
+  /* INFO BOX */
+  .info-box {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .warning-box {
+    background: #fef3c7;
+    border-left: 4px solid #d97706;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .success-box {
+    background: #dcfce7;
+    border-left: 4px solid #16a34a;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+
+  /* MAPEL CARD */
+  .mapel-card {
+    background: white;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-top: 4px solid #16a34a;
+  }
+  .mapel-card h4 {
+    color: #15803d;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+  .mapel-card .label {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+  .mapel-card .isi { font-size: 13px; color: #334155; }
+
+  /* TAB KELAS */
+  .tab-kelas {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-kelas button {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-kelas button:hover { background: #e2e8f0; }
+  .tab-kelas button.active {
+    background: #16a34a;
+    color: white;
+    border-color: #16a34a;
+  }
+
+  .footer-note {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📊 Sistem Penilaian Kokurikuler</h1>
+    <div class="subtitle">Proyek Eco Green Park — MTs AHMAD YANI JABUNG </div>
+  </div>
+  <div style="font-size:13px;text-align:right;">
+    <div id="header-guru">Guru: -</div>
+    <div id="header-mapel">Mapel: -</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-page="dashboard">🏠 Dashboard</button>
+  <button data-page="integrasi">📚 Integrasi Mapel</button>
+  <button data-page="guru">👨‍🏫 Guru Mapel</button>
+  <button data-page="input">✏️ Input Nilai</button>
+  <button data-page="rekap">📊 Rekap Nilai</button>
+  <button data-page="data">💾 Data &amp; Export</button>
+</nav>
+
+<main>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="page active" id="page-dashboard">
+    <h2>🏠 Dashboard</h2>
+    <div class="grid-4">
+      <div class="stat"><div class="num" id="stat-siswa">0</div><div class="lbl">Total Siswa</div></div>
+      <div class="stat"><div class="num" id="stat-kelas">15</div><div class="lbl">Total Kelas</div></div>
+      <div class="stat"><div class="num" id="stat-mapel">5</div><div class="lbl">Mapel Terintegrasi</div></div>
+      <div class="stat"><div class="num" id="stat-terisi">0</div><div class="lbl">Siswa Sudah Dinilai</div></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3>📋 Panduan Singkat</h3>
+      <ol style="padding-left:20px;font-size:14px;">
+        <li><b>Guru Mapel</b> → isi nama guru di menu ini (biar tercatat sebagai penanggung jawab)</li>
+        <li><b>Integrasi Mapel</b> → baca dulu kontribusi mapelmu di proyek</li>
+        <li><b>Input Nilai</b> → pilih mapel → pilih kelas → isi 10 kriteria</li>
+        <li><b>Rekap Nilai</b> → lihat nilai akhir &amp; nilai kokurikuler siswa</li>
+        <li><b>Data &amp; Export</b> → unduh ke Excel/CSV untuk laporan</li>
+      </ol>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🎯 10 Kriteria Penilaian</h3>
+        <div class="info-box">
+          <b>A. Penilaian Individu (Skor 1-10)</b><br>
+          Tanggung Jawab · Keaktifan · Kerjasama · Sikap
+        </div>
+        <div class="info-box">
+          <b>B. Penilaian Kelompok (Skor 1-10)</b><br>
+          Terlaksanya Misi · Hasil Temuan
+        </div>
+        <div class="info-box">
+          <b>C. Penilaian Produk Akhir (Skor 1-10)</b><br>
+          Proses · Kelengkapan · Integrasi Mapel · Kreatifitas
+        </div>
+        <div class="success-box">
+          <b>Nilai Akhir = Jumlah 10 kriteria</b> (maksimal 100)
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔗 Alur Integrasi Proyek</h3>
+        <p style="font-size:14px;text-align:center;padding:16px;background:#f0fdf4;border-radius:8px;">
+          <b>Menemukan</b> → <b>Mencatat</b> → <b>Mengolah</b> → <b>Menghubungkan</b> → <b>Menghasilkan Karya</b>
+        </p>
+        <p style="font-size:13px;margin-top:12px;color:#475569;">
+          Satu proyek, banyak sudut pandang, satu karya bersama.
+          Setiap mata pelajaran memberi kontribusi sesuai karakteristik keilmuannya.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTEGRASI MAPEL ============ -->
+  <section class="page" id="page-integrasi">
+    <h2>📚 Integrasi Mata Pelajaran</h2>
+    <div class="info-box">
+      <b>Prinsip:</b> Satu proyek, banyak sudut pandang, satu karya bersama.
+      Peserta didik mengalami bahwa satu pengalaman nyata dapat dipahami dari berbagai sudut pandang
+      yang saling melengkapi.
+    </div>
+
+    <div class="tab-kelas" id="tab-integrasi">
+      <button class="active" data-kelas="7">Kelas 7</button>
+      <button data-kelas="8">Kelas 8</button>
+    </div>
+
+    <div id="integrasi-content"></div>
+  </section>
+
+  <!-- ============ GURU MAPEL ============ -->
+  <section class="page" id="page-guru">
+    <h2>👨‍🏫 Guru Mapel</h2>
+    <div class="info-box">
+      Isi nama guru pengampu untuk setiap <b>mapel × kelas</b>. Nama ini akan tercetak di lembar
+      penilaian sebagai <b>penanggung jawab</b>.
+    </div>
+
+    <div class="card">
+      <label for="guru-mapel">Pilih Mapel</label>
+      <select id="guru-mapel">
+        <option value="">-- Pilih Mapel --</option>
+      </select>
+
+      <label for="guru-kelas">Pilih Kelas</label>
+      <select id="guru-kelas">
+        <option value="">-- Pilih Kelas --</option>
+      </select>
+
+      <label for="guru-nama">Nama Guru Pengampu</label>
+      <input type="text" id="guru-nama" placeholder="Contoh: Ahmad Fauzi, S.Pd.">
+
+      <button class="btn" onclick="simpanGuru()">💾 Simpan</button>
+      <button class="btn secondary" onclick="hapusGuru()">🗑️ Hapus</button>
+    </div>
+
+    <div class="card">
+      <h3>📋 Daftar Guru Pengampu</h3>
+      <div id="daftar-guru"></div>
+    </div>
+  </section>
+
+  <!-- ============ INPUT NILAI ============ -->
+  <section class="page" id="page-input">
+    <h2>✏️ Input Nilai</h2>
+    <div class="card">
+      <div class="grid-3">
+        <div>
+          <label for="input-mapel">Pilih Mapel</label>
+          <select id="input-mapel" onchange="cekGuruInput()">
+            <option value="">-- Pilih Mapel --</option>
+          </select>
+        </div>
+        <div>
+          <label for="input-kelas">Pilih Kelas</label>
+          <select id="input-kelas" onchange="cekGuruInput()">
+            <option value="">-- Pilih Kelas --</option>
+          </select>
+        </div>
+        <div>
+          <label for="input-guru">Nama Guru (otomatis)</label>
+          <input type="text" id="input-guru" placeholder="Terisi otomatis...">
+        </div>
+      </div>
+
+      <div id="input-warning" class="warning-box hidden">
+        ⚠️ Guru pengampu belum diisi untuk mapel ini di kelas ini.
+        Silakan isi dulu di menu <b>Guru Mapel</b>, atau ketik manual nama guru di kolom atas.
+      </div>
+
+      <button class="btn" onclick="muatSiswa()">📥 Tampilkan Daftar Siswa</button>
+    </div>
+
+    <div id="input-tabel-container" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 id="input-judul">Daftar Siswa</h3>
+          <div>
+            <button class="btn blue" onclick="simpanNilai()">💾 Simpan Semua Nilai</button>
+            <button class="btn secondary" onclick="resetFormNilai()">🔄 Reset Form</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table id="tabel-input">
+            <thead>
+              <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">NIS</th>
+                <th rowspan="2">Nama</th>
+                <th colspan="4">A. Individu</th>
+                <th colspan="2">B. Kelompok</th>
+                <th colspan="4">C. Produk Akhir</th>
+                <th rowspan="2">Nilai<br>Akhir</th>
+              </tr>
+              <tr>
+                <th>Tanggung<br>Jawab</th>
+                <th>Keaktifan</th>
+                <th>Kerjasama</th>
+                <th>Sikap</th>
+                <th>Terlaksana<br>Misi</th>
+                <th>Hasil<br>Temuan</th>
+                <th>Proses</th>
+                <th>Kelengkapan</th>
+                <th>Integrasi<br>Mapel</th>
+                <th>Kreatifitas</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-input"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REKAP NILAI ============ -->
+<section class="page" id="page-rekap">
+  <h2>📊 Rekap Nilai</h2>
+
+  <!-- Tab Switcher -->
+  <div class="tab-kelas" style="margin-bottom:16px;">
+    <button id="tab-btn-rekap" class="active" onclick="switchTabRekap('rekap')">
+      📊 Rekap Nilai
+    </button>
+    <button id="tab-btn-cek" onclick="switchTabRekap('cek')">
+      ✅ Cek Kelengkapan
+    </button>
+  </div>
+
+  <!-- Area Filter Kelas -->
+  <div id="area-filter-kelas" class="card">
+    <div class="grid-2">
+      <div>
+        <label for="rekap-kelas">Pilih Kelas</label>
+        <select id="rekap-kelas" onchange="muatRekapDariSheets()">
+          <option value="">-- Pilih Kelas --</option>
+        </select>
+      </div>
+      <div>
+        <label for="rekap-mapel">Filter Mapel (opsional)</label>
+        <select id="rekap-mapel" onchange="muatRekapDariSheets()">
+          <option value="">Semua Mapel</option>
+        </select>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:12px;">
+      💡 Data diambil langsung dari <b>Google Sheets</b> — semua guru otomatis terlihat.
+      Klik <b>🔄 Refresh</b> kalau data belum muncul.
+    </div>
+  </div>
+
+  <!-- Area Hasil -->
+  <div id="rekap-content"></div>
+</section>
+
+  <!-- ============ DATA & EXPORT ============ -->
+  <section class="page" id="page-data">
+    <h2>💾 Data &amp; Export</h2>
+
+    <div class="card">
+      <h3>📤 Export Data</h3>
+      <p style="font-size:14px;margin-bottom:12px;">
+        Unduh data nilai dalam format CSV (bisa dibuka di Excel / Google Sheets).
+      </p>
+      <button class="btn" onclick="exportSemua()">📥 Export Semua Nilai (CSV)</button>
+      <button class="btn blue" onclick="exportGuru()">📥 Export Daftar Guru (CSV)</button>
+    </div>
+
+    <div class="card">
+      <h3>💾 Backup / Restore (JSON)</h3>
+      <p style="font-size:14px;margin-bottom:12px;">
+        Simpan semua data (nilai + guru) ke file JSON, atau pulihkan dari file.
+      </p>
+      <button class="btn blue" onclick="downloadJSON()">⬇️ Download Backup (JSON)</button>
+      <label for="upload-json" class="btn secondary" style="display:inline-block;">⬆️ Upload Backup</label>
+      <input type="file" id="upload-json" accept=".json" style="display:none;" onchange="uploadJSON(event)">
+    </div>
+
+    <div class="card">
+      <h3>⚠️ Zona Bahaya</h3>
+      <p style="font-size:14px;margin-bottom:12px;">
+        Menghapus semua data nilai &amp; guru dari browser ini. Tidak bisa dibatalkan!
+      </p>
+      <button class="btn danger" onclick="hapusSemuaData()">🗑️ Hapus Semua Data</button>
+    </div>
+
+    <div class="card">
+      <h3>📌 Info Penyimpanan</h3>
+      <div class="info-box">
+        Data tersimpan di <b>browser ini</b> (localStorage). Kalau kamu ganti komputer/browser,
+        data tidak akan terbawa. Gunakan <b>Backup JSON</b> untuk pindah data.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer-note">
+  Sistem Penilaian Kokurikuler · Proyek Eco Green Park · v1.0
+</footer>
+
+<script>
+/* ================================================================
+/* ================================================================
+   DATA SISWA (dari Excel)
+   ================================================================ */
+const DATA_SISWA = {
+  "7A": [
+    [260001,"ACHMAD ILHAM AL BUKHORI"],[260003,"AISYAH KHUSNIAH MAJID"],
+    [260004,"AKHMAD MASRURIL KHABIBUR ROHMAN"],[260005,"ANINDITA KHAIRINISWA AZZAHRA"],
+    [260006,"AYU DINDA AGUS INDRIANI"],[260007,"DHAFITA LULU MUMTAZAH"],
+    [260008,"FERLIN NURUL MAULIDYA"],[260009,"GIO PRANATA HAMIJAN"],
+    [260010,"INAYA AZMI ATHIFA"],[260011,"M BAGAS SATRIA DIANDRA"],
+    [260012,"M. FAREL KASYAFANI DHARMA. A"],[260013,"MOH ADAM AZIDIAN PRAKOSO"],
+    [260019,"MUHAMMAD 'UMAR HAFIDZ"],[260014,"MUHAMMAD ANDI FIRMANSYAH"],
+    [260015,"MUHAMMAD FIDZAL ASFA MUZAFIR"],[260016,"MUHAMMAD IRFAN AL ARSYAD"],
+    [260017,"MUHAMMAD MISWANUL HAKIM"],[260018,"MUHAMMAD RAFFA ALFARIZI"],
+    [260020,"NADIA HAFIDZAH AL WAHDA"],[260021,"NAZWA DWI CHRISBINA"],
+    [260022,"RAIHAN RAMADHANI ALFATIH"],[260024,"RHYHAN INDRATAMA"],
+    [260025,"ROVITA MAULA FRANSISKA"],[260026,"SYIFA' AZZAHRO MAULIDA"],
+    [260027,"VIVI MERYI HANDAYANI"],[260028,"WILDAN MISBAHUDIN"]
+  ],
+  "7B": [
+    [260029,"ACHMAD IRFAN TAUFIQI"],[260031,"AISYAH LAILA SEPTIYANI"],
+    [260032,"AQILA AULIA"],[260033,"BINTA HUSNA BAROYA"],
+    [260034,"EKFA SAVVANA NAFASA"],[260035,"ESA ALFIANSYAH"],
+    [260036,"FERREIRA ASHLEY DHE EVELYN"],[260037,"HARZHA NUR RACHMAN"],
+    [260038,"KAMILATUZ ZAHRO'"],[260039,"M NABIL MAKHASIN"],
+    [260040,"MISNADI AGUNG PRAYUGO"],[260041,"MOH KHULAFAUR ROSYIDIN"],
+    [260042,"MUHAMMAD EKA SYA'BANA"],[260043,"MUHAMMAD GIO ZAKARIA"],
+    [260044,"MUHAMMAD JIBRIL AL-FARIZ"],[260045,"MUHAMMAD NAUFAL"],
+    [260046,"MUHAMMAD RIKO AINUR WAHID"],[260047,"MUKHAMMAD FAJAR FANDI PRADANA"],
+    [260048,"NAFLA QAIRIYAH SYAKIRA"],[260222,"NAYRA RIESDA RAMADHANI"],
+    [260049,"NUR AINI DESSY PURWANTI"],[260050,"RAKA DWI RAMADHANI"],
+    [260051,"RIO CANDRA ARDITA"],[260052,"ROCHMATUL LAILA"],
+    [260053,"SHAKILA ANINDYA FASYA"],[260054,"TAHTA ARINDA FASYA"],
+    [260055,"WENNI FEBRIANTI"],[260057,"ZAKARIA EKA WARDANA"]
+  ],
+  "7C": [
+    [260058,"AHMAD AZKIYA HABIBI"],[260059,"AHMAD REZA MUSTOFA"],
+    [260060,"ALENA ALFA MAFAZZA"],[260061,"ARI ALUN LESTARI"],
+    [260062,"CITRA KIRANA"],[260063,"ELLY RAHMA WATI"],
+    [260064,"FARIS NOUFAL YATIM"],[260065,"GITA LULUK AMAURITA"],
+    [260066,"KHALID AHMAD RAMADHAN"],[260067,"LEONA ANGELA CACA VALENSYA"],
+    [260068,"M ZAYYANUL FIKRI"],[260069,"MOCHAMMAD FARHAN FATHIR"],
+    [260070,"MUHAMMAD ALDO SETYAWAN"],[260071,"MUHAMMAD FAWAIZUL IHSANI"],
+    [260072,"MUHAMMAD IQBAL ROYAN ALMUZAKY"],[260073,"MUHAMMAD LUCKI ARDIANSYAH"],
+    [260074,"MUHAMMAD NAUVAL AMINUDIN"],[260075,"MUHAMMAD ROVA ARIYANTO"],
+    [260077,"PUTRA RAMADANI"],[260078,"RANGGA ADI SAPUTRA"],
+    [260079,"REVALINA DWI AGUSTIN"],[260080,"RORO RAHAYUNING DEWI MASYITOH"],
+    [260081,"SHIDQIYA ARINDA PUTRI"],[260082,"THARIQ HAMIDI"],
+    [260083,"VANIA CANTIKA AURELIA"],[260084,"WULAN IRNA RAHMA DANIA"]
+  ],
+  "7D": [
+    [260086,"ADELIA WAHYU ANGGRAINI"],[260087,"AL-MAR'ATUS SHOLIKHAH SUBALI"],
+    [260088,"AMINATUZZUHRIYA"],[260089,"AQILA KEYSHA AZZAHRA PRASETIYO"],
+    [260090,"AQILATUS SANIYYAH"],[260091,"ATSIROTUL WIDAD"],
+    [260092,"AULYA WAHYUNINGTYAS"],[260093,"AZ-ZAHWA PUTRI DIANA SAVIRA"],
+    [260094,"DHEVANYA VALENIA AFRIGA"],[260095,"FATIMAH AZ ZAHRA"],
+    [260096,"FLORA ASKANA SAKHI"],[260097,"INDANA ZULFA SYAKILA"],
+    [260098,"KALIMATUL BANIYAH"],[260099,"KAROMATUL SAK DIYA"],
+    [260100,"KHANSA SABIHA MUMTAZAH"],[260101,"MARISKA KHOIRROTUL FEBRIYANTI"],
+    [260102,"MAYRA AZKA KURNIAWATI"],[260103,"NADIFA AZMI ANDIANADA"],
+    [260104,"NAFILATUS SYARIFAH"],[260105,"NAJWA MALIKHA AGUSTIN"],
+    [260106,"NAYLA AZIZIAH ARZAQI WINATA"],[260107,"NURUL IZZA"],
+    [260108,"ORIEN SAPUTRI"],[260109,"QISYA RAISA SALMA AL AQIELA"],
+    [260110,"RAISHA KANZA PRASETYO"],[260111,"REISYA NADIA PUTRI WARDANI"],
+    [260112,"RIFKHA DWI SYAFITRI"],[260113,"RINI AMIRA PUSPITASARI"],
+    [260114,"SALSABILA"],[260115,"SEILA RACITA ADELIA AGUS"],
+    [260116,"SYARIFAH AZZAHRO"],[260117,"UFAIRA NUR AFIFA"],
+    [260118,"ZAHIRA MARTA LISTYA"]
+  ],
+  "7E": [
+    [260119,"AFINA TADZKIROH ULYA"],[260121,"AQILA HASNA KAMILA"],
+    [260122,"AQILA NAEZA NUR AINI"],[260123,"ASKANA SAKHI SABRINA"],
+    [260124,"AULA ZIANA ABIDA"],[260125,"AZKAYLA AINUR ROSYIDAH"],
+    [260127,"DWI IFTITAH NAYLA"],[260128,"FIRLY DEVI ASYAFIRA"],
+    [260129,"ICHA AGUSTINA PERTIWI"],[260130,"JOVITA UFAIROH"],
+    [260131,"KANAYA TALITA SAKHI"],[260132,"KAYLA JOEVANCA KRISTABEL"],
+    [260133,"MAISYA ALFIA RAHMA"],[260134,"MAULIDA NISAK HANIFATUL HUSNIA"],
+    [260135,"NADA FAJRIA SALSABILA"],[260136,"NADILA FEBY ANINDA"],
+    [260137,"NAFISATUL YASMIN"],[260076,"NAJLA SAFIYAH"],
+    [260138,"NAWALUL MAFAZATIL ULYA"],[260139,"NURI SAHNAZ SALSABILA"],
+    [260140,"NURUL LAILATUL MI'ROJI SOFA"],[260141,"PUPUT FATIMATUS ZAHRA"],
+    [260143,"RAISYAH PUTRI AMANDA"],[260144,"RENITA PUTRI OKTAVIANA"],
+    [260145,"RINA FAYSA RAHMA"],[260146,"SAFIRA ANANDA PUTRI"],
+    [260147,"SALSABILA ANNADZIFAH"],[260148,"SYAFIRA MAULIDA AULIA"],
+    [260150,"WILDA RAMADHANI"],[260056,"ZAHIRA QIBTI NUR SIDQIYAH"],
+    [260151,"ZALFA ZAHIRA"]
+  ],
+  "7F": [
+    [260152,"ABDULLAH KAFABIHI SHIDDIQ"],[260153,"ACHMAD IZZUL KAMIL AL HISYAM"],
+    [260154,"ADITYA NAUFAL DARY ABIYYU"],[260155,"AGZA ZIDNI ARYAN"],
+    [260030,"AHMAD MAULANA ALWI MUSLICH"],[260157,"AHMAD MAULANA ISHAQ"],
+    [260158,"AHNAF MUHAMMAD WAFIE"],[260159,"ALI HANAFI"],
+    [260160,"AYDIN KHALFANI REAGAN"],[260161,"DIYAN MAHENDRA SULAKSONO"],
+    [260163,"M AZRIL UBAIDILAH"],[260164,"M. ALVARO GAVRIEL RAMADHANI"],
+    [260165,"M. MUKHLAS"],[260166,"MASNUR ZUKKAA KAIY ANFA`A"],
+    [260167,"MAULANA NIZAM WIJOYO"],[260168,"MOCHAMAD AZKA ZIDQI SYAHPUTRA"],
+    [260169,"MOCHAMMAD FAUZI AYATULLOH"],[260170,"MOHAMMAD ILYAS"],
+    [260171,"MUCHAMMAD HAFIZ NAUFAL"],[260226,"MUCHAMMAD NASRULLOH"],
+    [260172,"MUHAMMAD ADIT STIAWAN"],[260173,"MUHAMMAD ARIFKI EKA PUTRA"],
+    [260174,"MUHAMMAD AUFA ALBIAN KANZHA"],[260175,"MUHAMMAD AWLIYAUL FARHAN"],
+    [260176,"MUHAMMAD FAHLEVI SYAHRULLOH"],[260177,"MUHAMMAD FAQIH"],
+    [260178,"MUHAMMAD FATKHUL IMAN"],[260179,"MUHAMMAD IRHAM PRATAMA NURROHMAD"],
+    [260180,"MUHAMMAD KEVIN PRAYOGA"],[260181,"MUHAMMAD NAFIS ALFATIH"],
+    [260182,"MUHAMMAD NOVIAN HASBI MUHARAM"],[260183,"MUHAMMAD SYARIF ZULFIKAR"],
+    [260184,"MUKHAMMAD ARIS AR RIDHO"],[260223,"MUKHAMMAD MAULANA AS SHIDIQ"],
+    [260185,"RAYHAN AL- FARIZQI RAYYAN"]
+  ],
+  "7G": [
+    [260187,"ACH KELVIN MAULANA RIZKI"],[260188,"ACHMAD ZIDAN KAMIL AL MUZAKI"],
+    [260189,"ADITYA PUTRA PRATAMA"],[260190,"AHMAD AZWAR MAULANA HABIBI AMINULLAH"],
+    [260191,"AHMAD LUTFI FATHUL A'DIM"],[260192,"AHMAD YAZIDUL FADHILLAH"],
+    [260193,"ALDO RIFKI HIDAYATULLOH"],[260194,"ARKAN ZAMIR AR ROHMAN"],
+    [260195,"BAGAS RIZKI ALFARO"],[260196,"JANATAN RIZKI LIRIAN"],
+    [260197,"M ATMIM LANA NURONA"],[260198,"M RIZKI GIOVANI"],
+    [260199,"M. FARIDUL UMAM"],[260200,"M.SYAUQI ACHSANUL MAHAMIDI"],
+    [260201,"MAULANA AINUL YAKIN"],[260225,"MOCH AZZAM PRADITA PUTRA ALI"],
+    [260202,"MOCH KHULAFAUR ROSYIDIN"],[260203,"MOCHAMAD WIZAM ANNAFIS"],
+    [260204,"MOCHAMMAD ROFI HIDAYATUSSIBYAN"],[260205,"MOHAMMAD YUSUF JAMIL"],
+    [260206,"MUCHAMMAD KUSYIFA AFKAARUNA"],[260207,"MUHAMMAD AFA ABID AQILA PRATAMA"],
+    [260208,"MUHAMMAD ATTARIZ ALVARO MARDIANSYAH"],[260209,"MUHAMMAD AUFUS SUHADAK"],
+    [260210,"MUHAMMAD CHIRZA IKROMI"],[260211,"MUHAMMAD FAIRUZ DZAKIY NURHAKIM"],
+    [260212,"MUHAMMAD FATIR AMZIAH"],[260213,"MUHAMMAD HANSAH KHOIRUN RHAMADDANI"],
+    [260214,"MUHAMMAD JAUHAR KAMAL ATMA WIJAYA"],[260215,"MUHAMMAD KHOIRUR ROZIKIN"],
+    [260216,"MUHAMMAD NAUFAL AL AFKAR"],[260217,"MUHAMMAD ROBIUL AKBAR"],
+    [260218,"MUKHAMMA RAFIF RIZKIANSYAH"],[260219,"NAFASAD NIZAM ISTIBRA"],
+    [260220,"REVAN CELLO ARDIANSYAH"],[260221,"SOFWAN ISMU FANANI"]
+  ],
+  "8A": [
+    [250001,"AHMAD FAHMI AMRILLAH"],[250002,"AHZA RADINKA GHOFUR"],
+    [260228,"AISYAH AGHNIA SYAHIRA"],[250238,"AISYAH SINAR NUR CAHAYA"],
+    [250003,"ARIF FIAN RAMADAN"],[250004,"ARYA IBNU ABHICHEKA"],
+    [250005,"DINDA LAILATUL KHODRIYAH"],[250006,"FITRIA WULANDARI"],
+    [250007,"M KHARIS MAULIDAN"],[250008,"M. FIKRI HAIKAL"],
+    [250009,"M. SULTAN MAULANA ILHAQ"],[250010,"MAULANA AKBAR ALMUBAROK"],
+    [250011,"MOCH NOUVAL ARDANA"],[250012,"MOCHAMMAD NAZRIL PUTRA FAJID"],
+    [250013,"MUDJIYATI"],[250014,"MUHAMMAD ATHO ILLAH"],
+    [250015,"MUHAMMAD FARHAN AZZAM PRATAMA"],[250017,"MUHAMMAD NOOR ADAM"],
+    [250019,"NABILA AZIZAHRA AURORA"],[250020,"NADIL AUZAN OKTAVIANDI"],
+    [250021,"NAYLA ALMAZIYAH"],[250022,"QUEENSHA ZERA ARYELINA"],
+    [250023,"ROZITA DESI SYASA HALWA"],[250024,"SALSABILA RODHIYATUL HUSNA"],
+    [250025,"SELFIA INDRAYANI"]
+  ],
+  "8B": [
+    [250027,"AGUNG HABIBI"],[260229,"AHMAD ALIM ALFIKRI"],
+    [250028,"AKHMAD TAUFIQ HIDAYATULLOH"],[250029,"ALNI AULIYA HUMAIRRA"],
+    [250030,"AQILAH SYAFA'ATUL ILMI"],[250031,"ARIS SETIAWAN"],
+    [250032,"ARYA RIZKI AGUNG AL HIDAYAT"],[250033,"DAFA QOMARUDIN"],
+    [250034,"DANIS AKHMAD FAUZAN"],[250035,"DEFI AYU AMALIYA"],
+    [250036,"DINDA AURA MAULIDA"],[250037,"EKO DWI SANTOSO"],
+    [250038,"EKO NUR CAHYO"],[250040,"FAUZAN IZZUL MUBAROK"],
+    [250042,"KURNIA FIKA ANJANI"],[250044,"M. FATIH RIDHO"],
+    [260230,"M.ILHAM FATKURROCHIM"],[250240,"MAULANA MUHAMMAD FACHRI"],
+    [250045,"MOCH. NUR WAHID ALHABSYI"],[250043,"MOCHAMAD FAHRI ADI HARTA SAPUTRA"],
+    [250046,"MUHAMMAD ALDIAZZA PRASETYO"],[250047,"MUHAMMAD HAIKAL ROMADON SIAGA"],
+    [250049,"NIZAR DWI MAULIDAN"],[250050,"SABRINA IZMI AZIZ"],
+    [250051,"SEFTI YULI RAHMAWATI"],[250053,"SITI ROIKHATUL JANNAH"],
+    [250054,"SOFYAN RENDIKA PRATAMA"]
+  ],
+  "8C": [
+    [250055,"ACHMAD YAZIDUN NIDZOM"],[250056,"ADZANA SHENA ALVIONITA"],
+    [250057,"AFRIZAL DHIFAN RIZKI SEPTIAN"],[250058,"AHMAD AJIKNUH ILMI"],
+    [250060,"DHANIYAH IQBAL HAZIROH"],[250061,"EVIN NADA ROHMATUL ILMA"],
+    [250062,"FITRIYAH AULIYATUR RIF'AH"],[250063,"HALIMATUS ZAHRA"],
+    [250236,"IBNU HAIDAR KASYAFANI"],[250064,"JELITA ANINDA PRATIWI"],
+    [250065,"KHILYATUN NURIN NAJWA"],[250072,"MUHAMAD RANDY FAUZIAN"],
+    [250066,"MUHAMMAD AZKA NASRULLOH"],[250073,"MUHAMMAD HAIKAL NASHRULLAH"],
+    [250067,"MUHAMMAD IQBAL MAULANA"],[250068,"MUHAMMAD KHOIRUL AZAM"],
+    [250069,"MUHAMMAD KYENDRA ADYAKSA"],[250070,"MUHAMMAD MISBAH"],
+    [250071,"MUHAMMAD RAFA AZFAR"],[250075,"MUKHAMMAD RAVI PUTRA PRATAMA"],
+    [250077,"RIKI DWI MAULANA"],[250078,"RIZAL STIAWAN"],
+    [250079,"SHERENE AQUILA ZAHRA"],[250080,"SILVIANA BISMA ANISA"],
+    [250081,"VIUU HAYKAL FADLY"]
+  ],
+  "8D": [
+    [250082,"AFKARINA MIRZA ALIYANA"],[250083,"AISYA AZZAHRA ROHMAH SETIAWATI"],
+    [250084,"ATAYA HILWA TSALITSA GHOUTSANI"],[250085,"ATIKAH LAILATUL ISTIANAH"],
+    [250086,"AUFA NAURAH NABIHAH"],[250087,"AULIA IZZA TUNNISA'"],
+    [250088,"BALQIS AULIA ZAHRA"],[250089,"CALLISTA FAIA SAHILLA"],
+    [250091,"CINTA AZZAHRA MUKHLAS"],[250092,"DINDA RATNASARI"],
+    [250093,"FATMA NABILA SARI"],[250094,"FAZA NADIYATUS SALSABILA"],
+    [250095,"FINA RAHMADANA SAFITRI"],[250096,"FRIZCA SEPTIANA RACHMAN"],
+    [250098,"JAZILATUL HUSNIYAH ALKARIMA"],[250099,"NAURA SOFIATUL ISLAMIYAH"],
+    [250234,"NAYLA AZIZAH"],[250100,"NAYLA SARI WIJAYANTI"],
+    [250101,"NAYLATUS KURNIA AZAHRA"],[250228,"SAZKIA FITROTUL AULIA"],
+    [250103,"SYIFA AULIYA"],[250104,"TALITA"],
+    [260224,"TALITA AFRELIA"],[250105,"VIVI ANNISA"],
+    [250106,"WASYILATUL HIDAYAH"],[250107,"WULAN NOVITA SARI"],
+    [250108,"YUSRA YASMIN AMELIYA"],[250109,"ZULFA MALIKA JIHAN AURORA"]
+  ],
+  "8E": [
+    [250110,"ADELIA CANTIKA PUTRI"],[250111,"AYUNDA SERLY SITI NUR AISYAH"],
+    [250112,"DEWI NI MATUZ ZUHRIYA"],[250113,"DEWI ZULAIHA"],
+    [250114,"DHEANDRA AAMIRA TRIDA JAYA"],[250115,"FACHIRA HELMI SALMA"],
+    [250235,"FADHILA SALSABILA"],[250116,"FAIZATU FIKROTIS SANIYAH"],
+    [250117,"FIRZA NUR ITSNAINI"],[250118,"HAURA DAMIA AZZAHRA"],
+    [250119,"HIDAYATUS SANIA"],[250120,"JIHAN FARHA FAUZIAH"],
+    [250121,"LAHITSA ELAAJMI AR RIYADH"],[250122,"MASNUR AGHNI MAHMIYA JIDDAN"],
+    [250123,"MAULIDA KHANZA FAUZIAH AMIN"],[250124,"MELISA RAMADHANI"],
+    [250125,"MUZNA ANNAJMI SALSABILLAH"],[250126,"NAURAH ATHAYA SALSABILA"],
+    [250127,"NOVI NURHAYATI"],[250129,"SASMITA AMELIA ROHMA"],
+    [250130,"SHABRINA TALITHA PRASETYA"],[250131,"SHELLA MAYANG FA UNA"],
+    [250132,"SHELLY MIRZA ALIYANA"],[250135,"SIVA NAILATUL HIDAYAH"],
+    [250136,"TSAMARA AT TSABITHA HASAN"],[250137,"ZAHIRA TALITA ZAHRA"],
+    [250138,"ZAKIYATUL MUMTOZA"],[250139,"ZIVARA LIDYA NADA ZADHITTAQWA"]
+  ],
+  "8F": [
+    [250140,"ADINDA TALIA SALSABILA"],[250141,"AILLIYAH MAGHINTA ARIF"],
+    [250142,"AIRA LURI KALANI"],[250143,"ALIFATUL AFIQOH"],
+    [250144,"ANISATUL FUAD"],[250145,"AULIYA HABIBATUL ISLAMIYAH"],
+    [250146,"DHEA UZMA"],[250147,"DIVA ANGGUN FAHRUNISAH"],
+    [250148,"EKA NUR AINI"],[250149,"FAIZAH ARIFATUS ZAHIROH"],
+    [250151,"HILDA SALWA FITRIA"],[250152,"LAREINA VALDA KHUMAIRA BAHRI"],
+    [250153,"LULUK ZAKIYAH"],[250154,"NAILY SAREEVA"],
+    [250155,"NAURA JINAN WAHYUNII"],[250156,"NEVA PARADISTA ANGGRAINI"],
+    [250157,"NILAM DWI ANJANI"],[250158,"NUR AFIQAH AMALIA ROSIDAH"],
+    [250159,"NUR ALIFATUL KHURIYAH"],[250160,"NURIN IMANINA ZAHRA"],
+    [250161,"RAHMA PUTRI AULIA"],[250162,"SAYVIRA DECYTA ALMYRA"],
+    [250164,"SITI UMUL HABIBAH"],[250165,"VRIKA EARLY MAULIDA"],
+    [250166,"YOFI LAILATUL ILMIAH"],[250167,"YUMNA FEBIOLA"],
+    [250168,"ZAHRA SITA PERMATA"]
+  ],
+  "8G": [
+    [250169,"ABDUL MUN'IM"],[250171,"AHMAD WAFI ROMADHON"],
+    [250172,"AZKA SENA MUBAROK"],[250173,"DAFA AZKA NAZILA PUTRA"],
+    [250174,"FAHRIZAL CAHAYA QOMARULLOH"],[250175,"KHOIRIL IZZATUL ROHMAN"],
+    [250176,"LUTFI WILDAN HIDAYATULLOH"],[250177,"M ATOFAZZIAN"],
+    [250178,"M.LABIB AMRULLOH ABDALA"],[250179,"MAULANA THORIQUR ROCHMAN"],
+    [250180,"MOCHAMAD RIFQY FIRMANSYAH"],[250182,"MUHAMAD HAMZA HIDAYATULLOH"],
+    [250183,"MUHAMMAD AL FATIR ROMADHONI FIRDAUS"],[250184,"MUHAMMAD DANA TIRTA BAHARI"],
+    [250185,"MUHAMMAD FATHON KAMILUR ROSYAD"],[260231,"MUHAMMAD KAVI SHIDQI"],
+    [250186,"MUHAMMAD MUHTARUL ADZIM"],[250188,"MUHAMMAD ROYHAN ZADIT TAQWA"],
+    [250189,"MUHAMMAD YAHYA"],[250190,"MUKHAMMAD MUAZAM AFRIANSYAH"],
+    [250195,"RAFIF NIZAR SUNARYONO"]
+  ],
+  "8H": [
+    [250196,"ACHMAD ALFARIZI NURIVAN"],[250197,"ACHMAD NAUFAL ALWAN"],
+    [250198,"AHMAD IBNU ZIYAD AS'ADI"],[250199,"AHMAD YUSUF AL LATIEF"],
+    [250202,"GHOZIAN FADLY MAULA PRATAMA"],[250203,"GILANG GUSTIAN RAMADHAN"],
+    [250204,"M.IFTAH LANA ROBI"],[250206,"MOCH ZADUN NAJA"],
+    [250207,"MUHAMMAD AZAM MUHTADI"],[250208,"MUHAMMAD FAFIYAN JIWANI"],
+    [250209,"MUHAMMAD FAIZ MAULANA"],[250210,"MUHAMMAD HANDIN AL ARASYI"],
+    [250211,"MUHAMMAD ISMA BAGUS SETIAWAN"],[250212,"MUHAMMAD IVANDER ADLI AL FARIZIE"],
+    [250214,"MUHAMMAD NAUVAL JINDAN"],[250217,"MUKHAMMAD RIZKY MAULIDAN"],
+    [250218,"NUR ROHMAT AR RAFLI"],[250219,"RASYA ABIZAR RAMADHAN"],
+    [250220,"REZA BIMA KURNIAWAN"],[250221,"RIFKY RAFFI ACHMAD"],
+    [250222,"TAJ MUHAMMAD AL FARIZI REAGAN"],[250223,"YUSUF PANDU SUKMA"]
+  ]
+};
+
+/* ================================================================
+   DATA INTEGRASI MAPEL
+   ================================================================ */
+const INTEGRASI = {
+  7: {
+    alur: "Mengamati → Menemukan → Mencatat → Mengolah → Menggabungkan → Menghasilkan Karya",
+    prinsip: "Satu pengalaman, banyak pembelajaran, satu karya bersama.",
+    mapel: [
+      {
+        nama: "Qur'an Hadits",
+        keterkaitan: "Keanekaragaman makhluk hidup sebagai bagian dari ciptaan Allah serta sikap manusia terhadap makhluk hidup dan alam.",
+        kontribusi: "Menghubungkan hasil pengamatan keanekaragaman makhluk hidup dengan ayat/hadits yang relevan serta menggali pesan tentang kebesaran Allah dan tanggung jawab manusia.",
+        output: "Ayat/hadits, makna/pesan, dan refleksi nilai yang menjadi bagian dari karya."
+      },
+      {
+        nama: "PJOK",
+        keterkaitan: "Aktivitas fisik, perjalanan, kesehatan, keselamatan, dan kesiapan mengikuti kegiatan eksplorasi.",
+        kontribusi: "Mengidentifikasi kebutuhan menjaga kondisi tubuh, keselamatan, kebugaran, hidrasi, istirahat, dan perilaku aman selama kegiatan.",
+        output: "Panduan/temuan tentang menjaga kesehatan dan keselamatan selama eksplorasi."
+      },
+      {
+        nama: "IPA",
+        keterkaitan: "Keanekaragaman makhluk hidup, habitat, budidaya jamur dan sapi perah, pemanfaatan makhluk hidup, serta hubungan manusia dengan lingkungan.",
+        kontribusi: "Mengolah hasil pengamatan menjadi informasi ilmiah sederhana tentang ciri makhluk hidup, lingkungan, budidaya, dan pemanfaatan hasilnya.",
+        output: "Fakta ilmiah, klasifikasi sederhana, informasi habitat, proses budidaya, dan hubungan makhluk hidup dengan lingkungan."
+      },
+      {
+        nama: "Matematika",
+        keterkaitan: "Data hasil pengamatan seluruh kelompok.",
+        kontribusi: "Mengumpulkan, menghitung, membandingkan, mengelompokkan, dan menyajikan data nyata hasil eksplorasi.",
+        output: "Tabel, diagram sederhana, perbandingan, dan kesimpulan berdasarkan data."
+      },
+      {
+        nama: "Pendidikan Pancasila",
+        keterkaitan: "Adab, norma, tanggung jawab, kerja sama, kepedulian, dan sikap selama berada di luar madrasah.",
+        kontribusi: "Menyusun dan menerapkan komitmen kelompok, mengamati perilaku yang mencerminkan tanggung jawab, serta merefleksikan sikap selama kegiatan.",
+        output: "Komitmen kelompok, refleksi, dan pesan tanggung jawab sebagai bagian dari karya akhir."
+      }
+    ]
+  },
+  8: {
+    alur: "Menemukan → Mencatat → Mengolah → Menghubungkan → Menghasilkan Karya",
+    prinsip: "Satu proyek, banyak sudut pandang, satu karya bersama.",
+    mapel: [
+      {
+        nama: "IPA",
+        keterkaitan: "Keanekaragaman makhluk hidup, habitat, adaptasi, pemanfaatan sumber daya alam, PLTMH, biogas, serta hubungan manusia dengan lingkungan.",
+        kontribusi: "Mengolah hasil pengamatan menjadi fakta dan analisis ilmiah; membandingkan temuan; menganalisis hubungan makhluk hidup dengan lingkungan serta pemanfaatan sumber daya dan teknologi.",
+        output: "Fakta ilmiah, hasil analisis, penjelasan hubungan sebab-akibat, informasi pendukung produk."
+      },
+      {
+        nama: "Matematika",
+        keterkaitan: "Data hasil pengamatan dan eksplorasi seluruh kelompok.",
+        kontribusi: "Mengumpulkan, mengorganisasi, membandingkan, menyajikan, dan menafsirkan data hasil eksplorasi.",
+        output: "Tabel, diagram/grafik, hasil perbandingan, dan kesimpulan berdasarkan data."
+      },
+      {
+        nama: "Bahasa Indonesia",
+        keterkaitan: "Catatan pengamatan, informasi yang ditemukan, hasil analisis, dokumentasi, dan pengalaman selama eksplorasi.",
+        kontribusi: "Mengolah hasil temuan menjadi teks informasi, laporan, artikel, deskripsi, narasi, atau caption sesuai kebutuhan produk.",
+        output: "Teks informasi, artikel/laporan, narasi, caption, dan naskah pendukung produk."
+      },
+      {
+        nama: "PAI/Fiqih",
+        keterkaitan: "Pengalaman perjalanan, pelaksanaan ibadah selama perjalanan, serta sikap manusia terhadap alam.",
+        kontribusi: "Menghubungkan pengalaman proyek dengan penerapan ketentuan ibadah dalam perjalanan serta nilai tanggung jawab manusia dalam memanfaatkan dan menjaga alam.",
+        output: "Refleksi, pesan nilai, dan penguatan sikap bertanggung jawab."
+      },
+      {
+        nama: "SBdP",
+        keterkaitan: "Dokumentasi, informasi, data, dan hasil temuan yang akan disajikan dalam produk akhir.",
+        kontribusi: "Mengolah bahan proyek menjadi karya visual; menentukan bentuk, komposisi, tata letak, ilustrasi, teknik, dan pesan sesuai produk yang dipilih kelas.",
+        output: "Desain, layout, ilustrasi, visual, dan bentuk penyajian produk akhir."
+      }
+    ]
+  }
+};
+
+const MAPEL_7 = INTEGRASI[7].mapel.map(m => m.nama);
+const MAPEL_8 = INTEGRASI[8].mapel.map(m => m.nama);
+const SEMUA_MAPEL = [...new Set([...MAPEL_7, ...MAPEL_8])];
+
+const KRITERIA = [
+  "tanggung_jawab","keaktifan","kerjasama","sikap",
+  "terlaksana_misi","hasil_temuan",
+  "proses","kelengkapan","integrasi_mapel","kreatifitas"
+];
+
+const NAMA_KRITERIA = {
+  tanggung_jawab: "Tanggung Jawab",
+  keaktifan: "Keaktifan",
+  kerjasama: "Kerjasama",
+  sikap: "Sikap",
+  terlaksana_misi: "Terlaksanya Misi",
+  hasil_temuan: "Hasil Temuan",
+  proses: "Proses",
+  kelengkapan: "Kelengkapan",
+  integrasi_mapel: "Integrasi Mapel",
+  kreatifitas: "Kreatifitas"
+};
+
+/* ================================================================
+   PENYIMPANAN DATA (localStorage)
+   ================================================================ */
+const STORAGE_KEY_NILAI = "kokurikuler_nilai_v1";
+const STORAGE_KEY_GURU  = "kokurikuler_guru_v1";
+
+function getDataNilai() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_NILAI)) || {};
+  } catch(e) { return {}; }
+}
+
+function setDataNilai(data) {
+  localStorage.setItem(STORAGE_KEY_NILAI, JSON.stringify(data));
+}
+
+function getDataGuru() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_GURU)) || {};
+  } catch(e) { return {}; }
+}
+
+function setDataGuru(data) {
+  localStorage.setItem(STORAGE_KEY_GURU, JSON.stringify(data));
+}
+
+/* ================================================================
+   NAVIGASI MENU
+   ================================================================ */
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const page = btn.dataset.page;
+    document.getElementById("page-" + page).classList.add("active");
+
+    if (page === "guru") muatDaftarGuru();
+    if (page === "rekap") muatDropdownRekap();
+    if (page === "data") updateStatsDashboard();
+  });
+});
+
+/* ================================================================
+   DASHBOARD
+   ================================================================ */
+function hitungTotalSiswa() {
+  let total = 0;
+  for (const k in DATA_SISWA) total += DATA_SISWA[k].length;
+  return total;
+}
+
+function updateStatsDashboard() {
+  document.getElementById("stat-siswa").textContent = hitungTotalSiswa();
+  document.getElementById("stat-kelas").textContent = Object.keys(DATA_SISWA).length;
+
+  const dataNilai = getDataNilai();
+  let terisi = 0;
+  for (const k in dataNilai) {
+    terisi += Object.keys(dataNilai[k] || {}).length;
+  }
+  document.getElementById("stat-terisi").textContent = terisi;
+}
+
+/* ================================================================
+   TAB INTEGRASI MAPEL
+   ================================================================ */
+document.querySelectorAll("#tab-integrasi button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tab-integrasi button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    muatIntegrasi(parseInt(btn.dataset.kelas));
+  });
+});
+
+function muatIntegrasi(kelas) {
+  const data = INTEGRASI[kelas];
+  const container = document.getElementById("integrasi-content");
+
+  let html = `
+    <div class="card">
+      <div style="text-align:center;padding:16px;background:#f0fdf4;border-radius:8px;margin-bottom:16px;">
+        <b style="font-size:15px;color:#15803d;">Alur Integrasi Kelas ${kelas}:</b>
+        <p style="font-size:14px;margin-top:6px;">${data.alur}</p>
+      </div>
+      <div class="success-box" style="text-align:center;">
+        <b>${data.prinsip}</b>
+      </div>
+    </div>
+    <div class="grid-2">
+  `;
+
+  data.mapel.forEach(m => {
+    html += `
+      <div class="mapel-card">
+        <h4>📖 ${m.nama}</h4>
+        <div class="label">Keterkaitan dengan Proyek</div>
+        <div class="isi">${m.keterkaitan}</div>
+        <div class="label">Kontribusi dalam Proyek</div>
+        <div class="isi">${m.kontribusi}</div>
+        <div class="label">Hasil / Output</div>
+        <div class="isi">${m.output}</div>
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+/* ================================================================
+   GURU MAPEL
+   ================================================================ */
+function muatDropdownGuru() {
+  const selMapel = document.getElementById("guru-mapel");
+  const selKelas = document.getElementById("guru-kelas");
+  if (!selMapel || !selKelas) return;
+
+  selMapel.innerHTML = '<option value="">-- Pilih Mapel --</option>';
+  SEMUA_MAPEL.forEach(m => {
+    selMapel.innerHTML += `<option value="${m}">${m}</option>`;
+  });
+
+  selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+  Object.keys(DATA_SISWA).forEach(k => {
+    selKelas.innerHTML += `<option value="${k}">${k}</option>`;
+  });
+}
+
+function simpanGuru() {
+  const mapel = document.getElementById("guru-mapel").value;
+  const kelas = document.getElementById("guru-kelas").value;
+  const nama  = document.getElementById("guru-nama").value.trim();
+
+  if (!mapel || !kelas || !nama) {
+    alert("⚠️ Isi mapel, kelas, dan nama guru dulu!");
+    return;
+  }
+
+  const data = getDataGuru();
+  if (!data[mapel]) data[mapel] = {};
+  data[mapel][kelas] = nama;
+  setDataGuru(data);
+
+  document.getElementById("guru-nama").value = "";
+  muatDaftarGuru();
+  alert(`✅ Tersimpan: ${nama} mengampu ${mapel} di kelas ${kelas}`);
+}
+
+function hapusGuru() {
+  const mapel = document.getElementById("guru-mapel").value;
+  const kelas = document.getElementById("guru-kelas").value;
+
+  if (!mapel || !kelas) {
+    alert("⚠️ Pilih mapel dan kelas dulu!");
+    return;
+  }
+
+  const data = getDataGuru();
+  if (data[mapel] && data[mapel][kelas]) {
+    if (confirm(`Hapus guru pengampu ${mapel} kelas ${kelas}?`)) {
+      delete data[mapel][kelas];
+      setDataGuru(data);
+      muatDaftarGuru();
+    }
+  } else {
+    alert("Data guru belum ada untuk mapel/kelas ini.");
+  }
+}
+
+function muatDaftarGuru() {
+  const data = getDataGuru();
+  const container = document.getElementById("daftar-guru");
+  if (!container) return;
+
+  let html = "";
+  let ada = false;
+
+  for (const mapel in data) {
+    for (const kelas in data[mapel]) {
+      ada = true;
+      html += `
+        <div style="display:flex;justify-content:space-between;align-items:center;
+                    padding:10px 14px;background:#f0fdf4;border-radius:6px;margin-bottom:6px;">
+          <div>
+            <b>${mapel}</b> — Kelas <b>${kelas}</b>
+            <div style="font-size:13px;color:#475569;">👤 ${data[mapel][kelas]}</div>
+          </div>
+          <button class="btn danger" style="padding:6px 12px;font-size:12px;"
+                  onclick="hapusGuruCepat('${mapel}','${kelas}')">Hapus</button>
+        </div>
+      `;
+    }
+  }
+
+  if (!ada) html = '<p style="color:#94a3b8;text-align:center;padding:20px;">Belum ada guru yang diisi.</p>';
+  container.innerHTML = html;
+}
+
+function hapusGuruCepat(mapel, kelas) {
+  if (!confirm(`Hapus guru pengampu ${mapel} kelas ${kelas}?`)) return;
+  const data = getDataGuru();
+  if (data[mapel]) {
+    delete data[mapel][kelas];
+    if (Object.keys(data[mapel]).length === 0) delete data[mapel];
+  }
+  setDataGuru(data);
+  muatDaftarGuru();
+}
+
+/* ================================================================
+   INPUT NILAI
+   ================================================================ */
+function muatDropdownInput() {
+  const selMapel = document.getElementById("input-mapel");
+  const selKelas = document.getElementById("input-kelas");
+  if (!selMapel) return;
+
+  selMapel.innerHTML = '<option value="">-- Pilih Mapel --</option>';
+  SEMUA_MAPEL.forEach(m => {
+    selMapel.innerHTML += `<option value="${m}">${m}</option>`;
+  });
+
+  selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+  Object.keys(DATA_SISWA).forEach(k => {
+    selKelas.innerHTML += `<option value="${k}">${k}</option>`;
+  });
+}
+
+function cekGuruInput() {
+  const mapel = document.getElementById("input-mapel").value;
+  const kelas = document.getElementById("input-kelas").value;
+  const warn = document.getElementById("input-warning");
+  const inputGuru = document.getElementById("input-guru");
+
+  if (!mapel || !kelas) {
+    warn.classList.add("hidden");
+    return;
+  }
+
+  const dataGuru = getDataGuru();
+  const nama = (dataGuru[mapel] && dataGuru[mapel][kelas]) || "";
+
+  if (nama) {
+    inputGuru.value = nama;
+    inputGuru.readOnly = true;
+    warn.classList.add("hidden");
+  } else {
+    inputGuru.value = "";
+    inputGuru.readOnly = false;
+    inputGuru.placeholder = "Ketik nama guru di sini...";
+    warn.classList.remove("hidden");
+  }
+
+  updateHeaderInfo();
+}
+
+function updateHeaderInfo() {
+  const mapel = document.getElementById("input-mapel")?.value || "-";
+  const guru  = document.getElementById("input-guru")?.value || "-";
+  document.getElementById("header-mapel").textContent = "Mapel: " + mapel;
+  document.getElementById("header-guru").textContent = "Guru: " + guru;
+}
+
+let siswaAktif = [];
+
+function muatSiswa() {
+  const mapel = document.getElementById("input-mapel").value;
+  const kelas = document.getElementById("input-kelas").value;
+  const guru  = document.getElementById("input-guru").value.trim();
+
+  if (!mapel || !kelas) {
+    alert("⚠️ Pilih mapel dan kelas dulu!");
+    return;
+  }
+
+  if (!guru) {
+    alert("⚠️ Nama guru belum diisi. Isi dulu di kolom 'Nama Guru'.");
+    return;
+  }
+
+  // simpan guru kalau belum tercatat
+  const dataGuru = getDataGuru();
+  if (!dataGuru[mapel]) dataGuru[mapel] = {};
+  if (!dataGuru[mapel][kelas]) {
+    dataGuru[mapel][kelas] = guru;
+    setDataGuru(dataGuru);
+  }
+
+  siswaAktif = DATA_SISWA[kelas] || [];
+  const dataNilai = getDataNilai();
+  const nilaiKelas = (dataNilai[mapel] && dataNilai[mapel][kelas]) || {};
+
+  const tbody = document.getElementById("tbody-input");
+  tbody.innerHTML = "";
+
+  siswaAktif.forEach((s, idx) => {
+    const nis = s[0], nama = s[1];
+    const n = nilaiKelas[nis] || {};
+    const total = hitungNilaiAkhir(n);
+
+    let row = `<tr>
+      <td class="center">${idx+1}</td>
+      <td>${nis}</td>
+      <td>${nama}</td>`;
+
+    KRITERIA.forEach(k => {
+      const val = n[k] !== undefined ? n[k] : "";
+      row += `<td class="center">
+        <input type="number" class="nilai-input" min="1" max="10"
+               data-nis="${nis}" data-kriteria="${k}"
+               value="${val}" oninput="updateNilaiAkhirBaris(this)">
+      </td>`;
+    });
+
+    row += `<td class="center"><span class="nilai-akhir" data-nis="${nis}">${total || '-'}</span></td></tr>`;
+    tbody.innerHTML += row;
+  });
+
+  document.getElementById("input-judul").textContent =
+    `Daftar Siswa — ${mapel} — Kelas ${kelas} — Guru: ${guru}`;
+  document.getElementById("input-tabel-container").classList.remove("hidden");
+  updateHeaderInfo();
+}
+
+function hitungNilaiAkhir(n) {
+  let total = 0;
+  let ada = false;
+  KRITERIA.forEach(k => {
+    if (n[k] !== undefined && n[k] !== "") {
+      total += parseInt(n[k]) || 0;
+      ada = true;
+    }
+  });
+  return ada ? total : 0;
+}
+
+function updateNilaiAkhirBaris(input) {
+  const nis = input.dataset.nis;
+  const inputs = document.querySelectorAll(`input[data-nis="${nis}"]`);
+  let total = 0, ada = false;
+  inputs.forEach(inp => {
+    if (inp.value !== "") {
+      total += parseInt(inp.value) || 0;
+      ada = true;
+    }
+  });
+  const span = document.querySelector(`.nilai-akhir[data-nis="${nis}"]`);
+  if (span) span.textContent = ada ? total : '-';
+}
+
+function simpanNilai() {
+  const mapel = document.getElementById("input-mapel").value;
+  const kelas = document.getElementById("input-kelas").value;
+  const guru  = document.getElementById("input-guru").value.trim();
+
+  if (!mapel || !kelas || !guru) {
+    alert("⚠️ Mapel, kelas, atau guru belum lengkap!");
+    return;
+  }
+
+  const data = getDataNilai();
+  if (!data[mapel]) data[mapel] = {};
+  if (!data[mapel][kelas]) data[mapel][kelas] = {};
+
+  siswaAktif.forEach(s => {
+    const nis = s[0];
+    const inputs = document.querySelectorAll(`input[data-nis="${nis}"]`);
+    const nilai = {};
+    inputs.forEach(inp => {
+      const v = inp.value.trim();
+      if (v !== "") nilai[inp.dataset.kriteria] = parseInt(v);
+    });
+    if (Object.keys(nilai).length > 0) {
+      data[mapel][kelas][nis] = nilai;
+    }
+  });
+
+  setDataNilai(data);
+
+  // KIRIM KE GOOGLE SHEETS
+  simpanKeGoogleSheets(mapel, kelas, guru, siswaAktif).then(result => {
+    if (result.success) {
+      alert(`✅ Nilai berhasil disimpan!\n\n📊 Tersimpan di Google Sheets\n📝 Mapel: ${mapel}\n🏫 Kelas: ${kelas}\n👤 Guru: ${guru}\n👥 Siswa: ${siswaAktif.length}`);
+    } else {
+      alert(`⚠️ Tersimpan lokal, tapi gagal ke Google Sheets.\nError: ${result.error}`);
+    }
+    updateStatsDashboard();
+  });
+}
+
+function resetFormNilai() {
+  if (!confirm("Reset semua nilai di form ini? (Belum tersimpan)")) return;
+  document.querySelectorAll(".nilai-input").forEach(inp => inp.value = "");
+  document.querySelectorAll(".nilai-akhir").forEach(sp => sp.textContent = "-");
+}
+
+/* ================================================================
+   REKAP NILAI
+   ================================================================ */
+function muatDropdownRekap() {
+  const selKelas = document.getElementById("rekap-kelas");
+  const selMapel = document.getElementById("rekap-mapel");
+  if (!selKelas) return;
+
+  selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+  Object.keys(DATA_SISWA).forEach(k => {
+    selKelas.innerHTML += `<option value="${k}">${k}</option>`;
+  });
+
+  selMapel.innerHTML = '<option value="">Semua Mapel</option>';
+  SEMUA_MAPEL.forEach(m => {
+    selMapel.innerHTML += `<option value="${m}">${m}</option>`;
+  });
+}
+
+function muatRekap() {
+  const kelas = document.getElementById("rekap-kelas").value;
+  const filterMapel = document.getElementById("rekap-mapel").value;
+  const container = document.getElementById("rekap-content");
+
+  if (!kelas) {
+    container.innerHTML = '<div class="info-box">Pilih kelas dulu untuk melihat rekap.</div>';
+    return;
+  }
+
+  const siswa = DATA_SISWA[kelas] || [];
+  const dataNilai = getDataNilai();
+
+  // kumpulkan mapel yang sudah ada nilainya di kelas ini
+  const mapelAdaNilai = [];
+  SEMUA_MAPEL.forEach(m => {
+    if (dataNilai[m] && dataNilai[m][kelas] && Object.keys(dataNilai[m][kelas]).length > 0) {
+      mapelAdaNilai.push(m);
+    }
+  });
+
+  const mapelTampil = filterMapel ? [filterMapel] : mapelAdaNilai;
+
+  if (mapelTampil.length === 0) {
+    container.innerHTML = '<div class="warning-box">Belum ada nilai yang diinput untuk kelas ini.</div>';
+    return;
+  }
+
+  let html = `
+    <div class="card">
+      <h3>Rekap Kelas ${kelas} ${filterMapel ? '— ' + filterMapel : ''}</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th><th>NIS</th><th>Nama</th>
+              ${mapelTampil.map(m => `<th>${m}</th>`).join("")}
+              <th style="background:#dbeafe;">Nilai Kokurikuler</th>
+            </tr>
+          </thead>
+          <tbody>
+  `;
+
+  siswa.forEach((s, idx) => {
+    const nis = s[0], nama = s[1];
+    let totalNilai = 0, jumlahMapel = 0;
+
+    let row = `<tr><td class="center">${idx+1}</td><td>${nis}</td><td>${nama}</td>`;
+
+    mapelTampil.forEach(m => {
+      const n = (dataNilai[m] && dataNilai[m][kelas] && dataNilai[m][kelas][nis]) || null;
+      const nilai = n ? hitungNilaiAkhir(n) : null;
+
+      if (nilai) { totalNilai += nilai; jumlahMapel++; }
+
+      row += `<td class="center">
+        ${nilai ? `<b style="color:${nilai>=75?'#16a34a':nilai>=60?'#d97706':'#dc2626'}">${nilai}</b>` : '<span style="color:#cbd5e1;">-</span>'}
+      </td>`;
+    });
+
+    const rerata = jumlahMapel > 0 ? (totalNilai / jumlahMapel).toFixed(1) : '-';
+    row += `<td class="center" style="background:#f0f9ff;">
+      <b style="font-size:14px;color:#1e40af;">${rerata}</b>
+    </td></tr>`;
+
+    html += row;
+  });
+
+  html += `</tbody></table></div>
+    <div class="info-box" style="margin-top:12px;">
+      <b>Nilai Kokurikuler</b> = rata-rata nilai akhir dari semua mapel yang sudah menginput nilai untuk kelas ini.
+    </div>
+    <button class="btn blue" onclick="exportRekapKelas('${kelas}')" style="margin-top:12px;">
+      📥 Export Rekap Kelas ${kelas} (CSV)
+    </button>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+/* ================================================================
+   EXPORT CSV
+   ================================================================ */
+function exportRekapKelas(kelas) {
+  const dataNilai = getDataNilai();
+  const siswa = DATA_SISWA[kelas] || [];
+
+  const mapelAdaNilai = [];
+  SEMUA_MAPEL.forEach(m => {
+    if (dataNilai[m] && dataNilai[m][kelas] && Object.keys(dataNilai[m][kelas]).length > 0) {
+      mapelAdaNilai.push(m);
+    }
+  });
+
+  let csv = "No,NIS,Nama," + mapelAdaNilai.join(",") + ",Nilai Kokurikuler\n";
+
+  siswa.forEach((s, idx) => {
+    const nis = s[0], nama = s[1];
+    let totalNilai = 0, jumlahMapel = 0;
+    let row = `${idx+1},${nis},"${nama}"`;
+
+    mapelAdaNilai.forEach(m => {
+      const n = (dataNilai[m] && dataNilai[m][kelas] && dataNilai[m][kelas][nis]) || null;
+      const nilai = n ? hitungNilaiAkhir(n) : "";
+      if (nilai) { totalNilai += nilai; jumlahMapel++; }
+      row += `,${nilai}`;
+    });
+
+    const rerata = jumlahMapel > 0 ? (totalNilai / jumlahMapel).toFixed(1) : "";
+    row += `,${rerata}`;
+    csv += row + "\n";
+  });
+
+  downloadCSV(csv, `Rekap_${kelas}.csv`);
+}
+
+function exportSemua() {
+  const dataNilai = getDataNilai();
+
+  let csv = "Mapel,Kelas,NIS,Nama," + Object.values(NAMA_KRITERIA).join(",") + ",Nilai Akhir\n";
+
+  for (const mapel in dataNilai) {
+    for (const kelas in dataNilai[mapel]) {
+      const siswa = DATA_SISWA[kelas] || [];
+      siswa.forEach(s => {
+        const nis = s[0], nama = s[1];
+        const n = dataNilai[mapel][kelas][nis];
+        if (!n) return;
+
+        let row = `"${mapel}","${kelas}",${nis},"${nama}"`;
+        KRITERIA.forEach(k => {
+          row += `,${n[k] !== undefined ? n[k] : ""}`;
+        });
+        row += `,${hitungNilaiAkhir(n)}`;
+        csv += row + "\n";
+      });
+    }
+  }
+
+  downloadCSV(csv, "Penilaian_Kokurikuler_Semua.csv");
+}
+
+function exportGuru() {
+  const data = getDataGuru();
+  let csv = "Mapel,Kelas,Nama Guru\n";
+
+  for (const mapel in data) {
+    for (const kelas in data[mapel]) {
+      csv += `"${mapel}","${kelas}","${data[mapel][kelas]}"\n`;
+    }
+  }
+
+  downloadCSV(csv, "Daftar_Guru_Mapel.csv");
+}
+
+function downloadCSV(csv, filename) {
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+}
+
+/* ================================================================
+   BACKUP / RESTORE JSON
+   ================================================================ */
+function downloadJSON() {
+  const backup = {
+    nilai: getDataNilai(),
+    guru: getDataGuru(),
+    tanggal: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `backup_kokurikuler_${Date.now()}.json`;
+  link.click();
+}
+
+function uploadJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.nilai) setDataNilai(data.nilai);
+      if (data.guru) setDataGuru(data.guru);
+      alert("✅ Data berhasil dipulihkan!");
+      location.reload();
+    } catch(err) {
+      alert("❌ File tidak valid: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function hapusSemuaData() {
+  if (!confirm("⚠️ Yakin hapus SEMUA data nilai & guru?\nTindakan ini tidak bisa dibatalkan!")) return;
+  if (!confirm("Konfirmasi terakhir: HAPUS SEMUA?")) return;
+  localStorage.removeItem(STORAGE_KEY_NILAI);
+  localStorage.removeItem(STORAGE_KEY_GURU);
+  alert("🗑️ Semua data dihapus.");
+  location.reload();
+}
+
+/* ================================================================
+   INISIALISASI
+   ================================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  muatDropdownGuru();
+  muatDropdownInput();
+    muatDropdownRekap();
+  // Tab awal: rekap nilai
+  setTimeout(() => switchTabRekap('rekap'), 500);
+  muatIntegrasi(7);
+  muatDaftarGuru();
+  updateStatsDashboard();
+});
+  /* ================================================================
+   KONEKSI KE GOOGLE SHEETS (BACKEND)
+   ================================================================ */
+const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwcXE3naUFMQMMJssA2cyCcQRF3t_BjAEiwyd02xdHdvQtw1tNntL5UkgDrKgj9lNA/exec";
+
+// Simpan nilai ke Google Sheets
+async function simpanKeGoogleSheets(mapel, kelas, guru, siswaList) {
+  const nilaiArray = siswaList.map(s => {
+    const nis = s[0];
+    const nama = s[1];
+    const inputs = document.querySelectorAll(`input[data-nis="${nis}"]`);
+    const nilaiJSON = {};
+    inputs.forEach(inp => {
+      const v = inp.value.trim();
+      if (v !== "") nilaiJSON[inp.dataset.kriteria] = parseInt(v);
+    });
+    const total = hitungNilaiAkhir(nilaiJSON);
+    return { nis, nama, nilaiAkhir: total, nilaiJSON };
+  });
+
+  try {
+    const response = await fetch(BACKEND_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "simpanNilai",
+        mapel, kelas, guru,
+        nilai: nilaiArray
+      })
+    });
+    return { success: true };
+  } catch (err) {
+    console.error("Error:", err);
+    return { success: false, error: err.message };
+  }
+}
+  /* ================================================================
+   FITUR REKAP DARI GOOGLE SHEETS
+   ================================================================ */
+
+// Ambil semua nilai dari Google Sheets
+async function ambilDariSheets() {
+  try {
+    const url = BACKEND_URL + "?action=ambilSemuaNilai";
+    const response = await fetch(url);
+    const result = await response.json();
+    
+    if (result.status === "ok") {
+      return result.data || [];
+    }
+    return [];
+  } catch (err) {
+    console.error("Error ambil data:", err);
+    return null;
+  }
+}
+
+// Ambil daftar guru dari Google Sheets
+async function ambilGuruDariSheets() {
+  try {
+    const url = BACKEND_URL + "?action=ambilSemuaGuru";
+    const response = await fetch(url);
+    const result = await response.json();
+    
+    if (result.status === "ok") {
+      return result.data || [];
+    }
+    return [];
+  } catch (err) {
+    console.error("Error ambil guru:", err);
+    return null;
+  }
+}
+
+// Render rekap dari Google Sheets (versi cantik)
+async function muatRekapDariSheets() {
+  const kelas = document.getElementById("rekap-kelas").value;
+  const filterMapel = document.getElementById("rekap-mapel").value;
+  const container = document.getElementById("rekap-content");
+  
+  if (!kelas) {
+    container.innerHTML = '<div class="info-box">📌 Pilih kelas dulu untuk melihat rekap.</div>';
+    return;
+  }
+  
+  container.innerHTML = '<div class="info-box">⏳ Memuat data dari Google Sheets...</div>';
+  
+  const dataSheets = await ambilDariSheets();
+  
+  if (dataSheets === null) {
+    container.innerHTML = '<div class="warning-box">❌ Gagal ambil data dari Google Sheets. Cek koneksi internet.</div>';
+    return;
+  }
+  
+  if (dataSheets.length === 0) {
+    container.innerHTML = '<div class="info-box">📭 Belum ada nilai yang diinput.</div>';
+    return;
+  }
+  
+  // Filter sesuai kelas & mapel
+  let dataFiltered = dataSheets.filter(d => String(d.kelas) === String(kelas));
+  if (filterMapel) {
+    dataFiltered = dataFiltered.filter(d => d.mapel === filterMapel);
+  }
+  
+  if (dataFiltered.length === 0) {
+    container.innerHTML = '<div class="warning-box">📭 Belum ada nilai untuk kelas ini.</div>';
+    return;
+  }
+  
+  // Kelompokkan per mapel
+  const perMapel = {};
+  dataFiltered.forEach(d => {
+    if (!perMapel[d.mapel]) perMapel[d.mapel] = [];
+    perMapel[d.mapel].push(d);
+  });
+  
+  // Kumpulkan semua NIS
+  const semuaSiswa = {};
+  dataFiltered.forEach(d => {
+    if (!semuaSiswa[d.nis]) {
+      semuaSiswa[d.nis] = { nis: d.nis, nama: d.nama };
+    }
+  });
+  
+  const siswaArray = Object.values(semuaSiswa).sort((a, b) => 
+    a.nama.localeCompare(b.nama)
+  );
+  
+  const mapelArray = Object.keys(perMapel).sort();
+  
+  // Bikin tabel
+  let html = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;">📊 Rekap Kelas ${kelas} — dari Google Sheets</h3>
+        <button class="btn blue" onclick="muatRekapDariSheets()">🔄 Refresh</button>
+      </div>
+      <div class="info-box" style="margin-bottom:12px;">
+        Total: <b>${siswaArray.length} siswa</b> · <b>${mapelArray.length} mapel</b>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>NIS</th>
+              <th>Nama</th>
+              ${mapelArray.map(m => `<th>${m}</th>`).join("")}
+              <th style="background:#dbeafe;">Rata-rata</th>
+            </tr>
+          </thead>
+          <tbody>
+  `;
+  
+  siswaArray.forEach((s, idx) => {
+    let total = 0, jumlah = 0;
+    let row = `<tr><td class="center">${idx + 1}</td><td>${s.nis}</td><td>${s.nama}</td>`;
+    
+    mapelArray.forEach(m => {
+      const nilai = perMapel[m].filter(x => x.nis === s.nis);
+      const adaNilai = nilai.find(x => x.nilaiAkhir > 0);
+      
+      if (adaNilai) {
+        total += adaNilai.nilaiAkhir;
+        jumlah++;
+        const warna = adaNilai.nilaiAkhir >= 75 ? "#16a34a" : adaNilai.nilaiAkhir >= 60 ? "#d97706" : "#dc2626";
+        row += `<td class="center"><b style="color:${warna};">${adaNilai.nilaiAkhir}</b></td>`;
+      } else {
+        row += `<td class="center" style="color:#cbd5e1;">-</td>`;
+      }
+    });
+    
+    const rata = jumlah > 0 ? (total / jumlah).toFixed(1) : "-";
+    row += `<td class="center" style="background:#f0f9ff;"><b style="color:#1e40af;">${rata}</b></td></tr>`;
+    html += row;
+  });
+  
+  html += `</tbody></table></div>
+    <div style="margin-top:12px;">
+      <button class="btn" onclick="exportRekapSheets('${kelas}')">📥 Export CSV Kelas ${kelas}</button>
+    </div>
+  </div>`;
+  
+  container.innerHTML = html;
+}
+
+// Export CSV dari data Sheets
+async function exportRekapSheets(kelas) {
+  const dataSheets = await ambilDariSheets();
+  if (!dataSheets || dataSheets.length === 0) {
+    alert("Belum ada data untuk di-export.");
+    return;
+  }
+  
+  const dataFiltered = dataSheets.filter(d => String(d.kelas) === String(kelas));
+  if (dataFiltered.length === 0) {
+    alert("Tidak ada data untuk kelas ini.");
+    return;
+  }
+  
+  // Kumpulkan siswa & mapel
+  const semuaSiswa = {};
+  const mapelSet = new Set();
+  dataFiltered.forEach(d => {
+    if (!semuaSiswa[d.nis]) semuaSiswa[d.nis] = { nis: d.nis, nama: d.nama };
+    mapelSet.add(d.mapel);
+  });
+  
+  const siswaArray = Object.values(semuaSiswa).sort((a, b) => a.nama.localeCompare(b.nama));
+  const mapelArray = Array.from(mapelSet).sort();
+  
+  let csv = "No,NIS,Nama," + mapelArray.join(",") + ",Rata-rata\n";
+  
+  siswaArray.forEach((s, idx) => {
+    let total = 0, jumlah = 0;
+    let row = `${idx + 1},${s.nis},"${s.nama}"`;
+    
+    mapelArray.forEach(m => {
+      const nilai = dataFiltered.find(d => d.nis === s.nis && d.mapel === m && d.nilaiAkhir > 0);
+      if (nilai) {
+        total += nilai.nilaiAkhir;
+        jumlah++;
+        row += `,${nilai.nilaiAkhir}`;
+      } else {
+        row += `,`;
+      }
+    });
+    
+    const rata = jumlah > 0 ? (total / jumlah).toFixed(1) : "";
+    row += `,${rata}`;
+    csv += row + "\n";
+  });
+  
+  downloadCSV(csv, `Rekap_Sheets_${kelas}.csv`);
+}
+
+// Cek kelengkapan guru (siapa sudah isi, siapa belum)
+async function muatCekKelengkapan() {
+  const container = document.getElementById("rekap-content");
+  container.innerHTML = '<div class="info-box">⏳ Memuat data...</div>';
+  
+  const guruSheets = await ambilGuruDariSheets();
+  const nilaiSheets = await ambilDariSheets();
+  
+  if (guruSheets === null) {
+    container.innerHTML = '<div class="warning-box">❌ Gagal ambil data guru.</div>';
+    return;
+  }
+  
+  if (guruSheets.length === 0) {
+    container.innerHTML = '<div class="info-box">📭 Belum ada guru yang terdaftar.</div>';
+    return;
+  }
+  
+  // Bikin set kombinasi mapel-kelas yang sudah isi nilai
+  const sudahIsi = new Set();
+  if (nilaiSheets && nilaiSheets.length > 0) {
+    nilaiSheets.forEach(d => {
+      if (d.nilaiAkhir > 0) {
+        sudahIsi.add(`${d.mapel}|${d.kelas}`);
+      }
+    });
+  }
+  
+  // Kelompokkan guru per mapel
+  const perMapel = {};
+  guruSheets.forEach(g => {
+    if (!perMapel[g.mapel]) perMapel[g.mapel] = [];
+    perMapel[g.mapel].push(g);
+  });
+  
+  let html = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;">✅ Cek Kelengkapan Guru</h3>
+        <button class="btn blue" onclick="muatCekKelengkapan()">🔄 Refresh</button>
+      </div>
+      <div class="info-box" style="margin-top:10px;">
+        Menampilkan guru yang sudah/belum mengisi nilai per mapel & kelas.
+      </div>
+    </div>
+  `;
+  
+  // Kelompokkan per kelas
+  const perKelas = {};
+  guruSheets.forEach(g => {
+    if (!perKelas[g.kelas]) perKelas[g.kelas] = [];
+    perKelas[g.kelas].push(g);
+  });
+  
+  const kelasArray = Object.keys(perKelas).sort();
+  
+  kelasArray.forEach(kelas => {
+    const guruList = perKelas[kelas];
+    
+    html += `<div class="card">
+      <h4 style="margin-bottom:10px;">🏫 Kelas ${kelas}</h4>
+      <table style="width:100%;">
+        <thead>
+          <tr>
+            <th style="width:40%;">Mapel</th>
+            <th style="width:35%;">Guru</th>
+            <th style="width:25%;text-align:center;">Status</th>
+          </tr>
+        </thead>
+        <tbody>`;
+    
+    guruList.sort((a, b) => a.mapel.localeCompare(b.mapel));
+    
+    guruList.forEach(g => {
+      const sudah = sudahIsi.has(`${g.mapel}|${kelas}`);
+      const status = sudah 
+        ? '<span style="color:#16a34a;font-weight:bold;">✅ Sudah isi</span>'
+        : '<span style="color:#dc2626;font-weight:bold;">❌ Belum isi</span>';
+      
+      html += `<tr>
+        <td>${g.mapel}</td>
+        <td>${g.guru}</td>
+        <td class="center">${status}</td>
+      </tr>`;
+    });
+    
+    html += `</tbody></table></div>`;
+  });
+  
+  container.innerHTML = html;
+}
+
+// Switch tab di menu rekap
+function switchTabRekap(tab) {
+  const btnRekap = document.getElementById("tab-btn-rekap");
+  const btnCek = document.getElementById("tab-btn-cek");
+  const areaFilter = document.getElementById("area-filter-kelas");
+  
+  if (tab === "rekap") {
+    btnRekap.classList.add("active");
+    btnCek.classList.remove("active");
+    areaFilter.style.display = "block";
+    muatRekapDariSheets();
+  } else {
+    btnRekap.classList.remove("active");
+    btnCek.classList.add("active");
+    areaFilter.style.display = "none";
+    muatCekKelengkapan();
+  }
+}
+  /* ===== PERBAIKAN =====
+   Tempel blok ini TEPAT SEBELUM tulisan tag penutup script yang paling akhir di file HTML.
+   (Fungsi di bawah menggantikan fungsi lama yang namanya sama.) */
+
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function kirimKeSheets(payload) {
+  return fetch(BACKEND_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) })
+    .catch(e => console.error(e));
+}
+
+/* ---- Guru Mapel: sekarang ikut tersimpan ke Google Sheets ---- */
+function simpanGuru() {
+  const mapel = document.getElementById("guru-mapel").value;
+  const kelas = document.getElementById("guru-kelas").value;
+  const nama  = document.getElementById("guru-nama").value.trim();
+  if (!mapel || !kelas || !nama) { alert("⚠️ Isi mapel, kelas, dan nama guru dulu!"); return; }
+  const data = getDataGuru();
+  if (!data[mapel]) data[mapel] = {};
+  data[mapel][kelas] = nama;
+  setDataGuru(data);
+  kirimKeSheets({ action: "simpanGuru", mapel, kelas, guru: nama });
+  document.getElementById("guru-nama").value = "";
+  muatDaftarGuru();
+  alert(`✅ Tersimpan: ${nama} mengampu ${mapel} di kelas ${kelas}`);
+}
+
+function hapusDataGuru(mapel, kelas) {
+  const data = getDataGuru();
+  if (data[mapel]) {
+    delete data[mapel][kelas];
+    if (Object.keys(data[mapel]).length === 0) delete data[mapel];
+  }
+  setDataGuru(data);
+  kirimKeSheets({ action: "hapusGuru", mapel, kelas });
+  muatDaftarGuru();
+}
+
+function hapusGuru() {
+  const mapel = document.getElementById("guru-mapel").value;
+  const kelas = document.getElementById("guru-kelas").value;
+  if (!mapel || !kelas) { alert("⚠️ Pilih mapel dan kelas dulu!"); return; }
+  const data = getDataGuru();
+  if (!(data[mapel] && data[mapel][kelas])) { alert("Data guru belum ada untuk mapel/kelas ini."); return; }
+  if (confirm(`Hapus guru pengampu ${mapel} kelas ${kelas}?`)) hapusDataGuru(mapel, kelas);
+}
+
+function hapusGuruCepat(mapel, kelas) {
+  if (confirm(`Hapus guru pengampu ${mapel} kelas ${kelas}?`)) hapusDataGuru(mapel, kelas);
+}
+
+/* Perbaikan bug: tombol Hapus error untuk "Qur'an Hadits" karena tanda petik */
+function muatDaftarGuru() {
+  const data = getDataGuru();
+  const c = document.getElementById("daftar-guru");
+  if (!c) return;
+  let html = "";
+  for (const m in data) for (const k in data[m]) {
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;
+                padding:10px 14px;background:#f0fdf4;border-radius:6px;margin-bottom:6px;">
+      <div><b>${esc(m)}</b> — Kelas <b>${esc(k)}</b>
+        <div style="font-size:13px;color:#475569;">👤 ${esc(data[m][k])}</div></div>
+      <button class="btn danger btn-hapus-guru" style="padding:6px 12px;font-size:12px;"
+        data-mapel="${esc(m)}" data-kelas="${esc(k)}">Hapus</button></div>`;
+  }
+  c.innerHTML = html || '<p style="color:#94a3b8;text-align:center;padding:20px;">Belum ada guru yang diisi.</p>';
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".btn-hapus-guru");
+  if (b) hapusGuruCepat(b.dataset.mapel, b.dataset.kelas);
+});
+
+/* ---- Dashboard: angka mapel dinamis, siswa dihitung unik ---- */
+function updateStatsDashboard() {
+  document.getElementById("stat-siswa").textContent = hitungTotalSiswa();
+  document.getElementById("stat-kelas").textContent = Object.keys(DATA_SISWA).length;
+  document.getElementById("stat-mapel").textContent = SEMUA_MAPEL.length;
+  const unik = new Set();
+  const dn = getDataNilai();
+  for (const m in dn) for (const k in dn[m]) for (const nis in dn[m][k]) unik.add(nis);
+  document.getElementById("stat-terisi").textContent = unik.size;
+}
+
+/* ---- Simpan nilai: pesan jujur (mode no-cors tidak bisa memastikan sukses) ---- */
+function simpanNilai() {
+  const mapel = document.getElementById("input-mapel").value;
+  const kelas = document.getElementById("input-kelas").value;
+  const guru  = document.getElementById("input-guru").value.trim();
+  if (!mapel || !kelas || !guru) { alert("⚠️ Mapel, kelas, atau guru belum lengkap!"); return; }
+  const data = getDataNilai();
+  if (!data[mapel]) data[mapel] = {};
+  if (!data[mapel][kelas]) data[mapel][kelas] = {};
+  siswaAktif.forEach(s => {
+    const nilai = {};
+    document.querySelectorAll(`input[data-nis="${s[0]}"]`).forEach(inp => {
+      const v = inp.value.trim();
+      if (v !== "") nilai[inp.dataset.kriteria] = parseInt(v);
+    });
+    if (Object.keys(nilai).length > 0) data[mapel][kelas][s[0]] = nilai;
+  });
+  setDataNilai(data);
+  simpanKeGoogleSheets(mapel, kelas, guru, siswaAktif).then(r => {
+    alert(r.success
+      ? `✅ Nilai tersimpan di perangkat ini & dikirim ke Google Sheets.\n\n📝 ${mapel} · 🏫 ${kelas} · 👤 ${guru}\n\nCek menu Rekap Nilai untuk memastikan data sudah masuk.`
+      : `⚠️ Tersimpan di perangkat ini, tapi gagal dikirim ke Google Sheets.\n${r.error}`);
+    updateStatsDashboard();
+  });
+}
+
+/* ---- Rekap: pilihan kelas/mapel tidak hilang saat pindah menu ---- */
+function muatDropdownRekap() {
+  const selKelas = document.getElementById("rekap-kelas");
+  const selMapel = document.getElementById("rekap-mapel");
+  if (!selKelas) return;
+  const k0 = selKelas.value, m0 = selMapel.value;
+  selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>' +
+    Object.keys(DATA_SISWA).map(k => `<option value="${k}">${k}</option>`).join("");
+  selMapel.innerHTML = '<option value="">Semua Mapel</option>' +
+    SEMUA_MAPEL.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  selKelas.value = k0; selMapel.value = m0;
+}
+
+/* ---- Isi nilai: dipaksa 1-10 ---- */
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (!el.classList || !el.classList.contains("nilai-input")) return;
+  if (el.value !== "") {
+    let v = Math.round(Number(el.value));
+    el.value = isNaN(v) ? "" : Math.min(10, Math.max(1, v));
+  }
+  updateNilaiAkhirBaris(el);
+});
+
+/* ---- Menu: segarkan dashboard & rekap saat dibuka ---- */
+document.querySelector('nav button[data-page="dashboard"]').addEventListener("click", updateStatsDashboard);
+document.querySelector('nav button[data-page="rekap"]').addEventListener("click", () => switchTabRekap("rekap"));
+
+  /* ===== PERBAIKAN TAHAP 2 =====
+   Tempel blok ini SETELAH blok "Perbaikan 1", masih sebelum tag penutup script yang paling akhir.
+   Fungsi: data guru & nilai dibaca dari Google Sheets (bukan dari perangkat), ada menu Riwayat Input,
+   dan semua export mengambil data dari semua guru. */
+
+const q = v => '"' + String(v === undefined || v === null ? "" : v).replace(/"/g, '""') + '"';
+function fmtWaktu(w) {
+  const d = new Date(w);
+  return isNaN(d) ? "-" : d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" });
+}
+
+/* ---- 1. Daftar guru selalu diambil dari Google Sheets ---- */
+async function sinkronGuru() {
+  const list = await ambilGuruDariSheets();
+  if (!list) return;
+  const data = {};
+  list.forEach(g => {
+    if (!g.mapel || !g.kelas) return;
+    (data[g.mapel] = data[g.mapel] || {})[g.kelas] = g.guru;
+  });
+  setDataGuru(data);
+  muatDaftarGuru();
+  cekGuruInput();
+}
+document.addEventListener("DOMContentLoaded", sinkronGuru);
+["guru", "input"].forEach(p =>
+  document.querySelector(`nav button[data-page="${p}"]`).addEventListener("click", sinkronGuru));
+
+/* ---- 2. Saat membuka daftar siswa, nilai lama diambil dari Google Sheets ---- */
+const _muatSiswaAsli = muatSiswa;
+muatSiswa = async function () {
+  const mapel = document.getElementById("input-mapel").value;
+  const kelas = document.getElementById("input-kelas").value;
+  if (mapel && kelas) {
+    const rows = await ambilDariSheets();
+    if (rows) {
+      const dn = getDataNilai();
+      dn[mapel] = dn[mapel] || {};
+      dn[mapel][kelas] = dn[mapel][kelas] || {};
+      rows.filter(r => r.mapel === mapel && String(r.kelas) === kelas && r.nilaiAkhir > 0).forEach(r => {
+        const n = {};
+        KRITERIA.forEach(k => { if (r[k] !== "" && r[k] !== undefined && r[k] !== null) n[k] = Number(r[k]); });
+        dn[mapel][kelas][r.nis] = n;
+      });
+      setDataNilai(dn);
+    }
+  }
+  _muatSiswaAsli();
+};
+
+/* ---- 3. Menu baru: Riwayat Input (khusus koordinator memantau) ---- */
+async function dataRiwayat() {
+  const rows = await ambilDariSheets();
+  if (!rows) return null;
+  const g = {};
+  rows.filter(r => r.nilaiAkhir > 0).forEach(r => {
+    const k = r.guru + "|" + r.mapel + "|" + r.kelas;
+    const o = g[k] = g[k] || { guru: r.guru, mapel: r.mapel, kelas: String(r.kelas), jumlah: 0, waktu: 0 };
+    o.jumlah++;
+    const t = new Date(r.waktu).getTime();
+    if (t > o.waktu) o.waktu = t;
+  });
+  return Object.values(g).sort((a, b) => b.waktu - a.waktu);
+}
+
+async function muatRiwayat() {
+  const c = document.getElementById("riwayat-content");
+  c.innerHTML = '<div class="info-box">⏳ Memuat data dari Google Sheets...</div>';
+  const list = await dataRiwayat();
+  if (list === null) { c.innerHTML = '<div class="warning-box">❌ Gagal mengambil data. Cek internet / pengaturan Apps Script.</div>'; return; }
+  if (!list.length) { c.innerHTML = '<div class="info-box">📭 Belum ada guru yang menginput nilai.</div>'; return; }
+  let html = `<div class="card"><div class="table-scroll"><table style="min-width:700px"><thead><tr>
+    <th>No</th><th>Terakhir Input</th><th>Guru</th><th>Mapel</th><th>Kelas</th><th>Siswa Dinilai</th></tr></thead><tbody>`;
+  list.forEach((o, i) => {
+    const total = (DATA_SISWA[o.kelas] || []).length;
+    const lengkap = total && o.jumlah >= total;
+    html += `<tr><td class="center">${i + 1}</td><td>${esc(fmtWaktu(o.waktu))}</td><td>${esc(o.guru)}</td>
+      <td>${esc(o.mapel)}</td><td class="center">${esc(o.kelas)}</td>
+      <td class="center"><b style="color:${lengkap ? "#16a34a" : "#d97706"}">${o.jumlah} / ${total}</b></td></tr>`;
+  });
+  c.innerHTML = html + "</tbody></table></div></div>";
+}
+
+async function exportRiwayat() {
+  const list = await dataRiwayat();
+  if (!list || !list.length) { alert("Belum ada data riwayat."); return; }
+  let csv = "Terakhir Input,Guru,Mapel,Kelas,Siswa Dinilai,Total Siswa Kelas\n";
+  list.forEach(o => {
+    csv += [fmtWaktu(o.waktu), o.guru, o.mapel, o.kelas].map(q).join(",") +
+      `,${o.jumlah},${(DATA_SISWA[o.kelas] || []).length}\n`;
+  });
+  downloadCSV(csv, "Riwayat_Input_Guru.csv");
+}
+
+(function () {
+  const nav = document.querySelector("nav");
+  const btn = document.createElement("button");
+  btn.textContent = "🕘 Riwayat Input";
+  btn.dataset.page = "riwayat";
+  nav.insertBefore(btn, document.querySelector('nav button[data-page="data"]'));
+  const sec = document.createElement("section");
+  sec.className = "page";
+  sec.id = "page-riwayat";
+  sec.innerHTML = `<h2>🕘 Riwayat Input Guru</h2>
+    <div class="info-box">Menampilkan siapa saja yang sudah menginput nilai, kapan terakhir, dan berapa siswa yang sudah dinilai.
+    Data dari Google Sheets, jadi mencakup semua guru dari semua perangkat.</div>
+    <div class="card"><button class="btn blue" onclick="muatRiwayat()">🔄 Refresh</button>
+    <button class="btn" onclick="exportRiwayat()">📥 Download Riwayat (CSV)</button></div>
+    <div id="riwayat-content"></div>`;
+  document.querySelector("main").insertBefore(sec, document.getElementById("page-data"));
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    sec.classList.add("active");
+    muatRiwayat();
+  });
+})();
+
+/* ---- 4. Export mengambil data semua guru dari Google Sheets ---- */
+async function exportSemua() {
+  const rows = await ambilDariSheets();
+  if (!rows || !rows.length) { alert("Belum ada data di Google Sheets."); return; }
+  let csv = "Waktu Input,Guru,Mapel,Kelas,NIS,Nama," + Object.values(NAMA_KRITERIA).join(",") + ",Nilai Akhir\n";
+  rows.filter(r => r.nilaiAkhir > 0).forEach(r => {
+    csv += [fmtWaktu(r.waktu), r.guru, r.mapel, r.kelas, r.nis, r.nama].map(q).join(",") + "," +
+      KRITERIA.map(k => (r[k] === undefined ? "" : r[k])).join(",") + "," + r.nilaiAkhir + "\n";
+  });
+  downloadCSV(csv, "Penilaian_Kokurikuler_Semua.csv");
+}
+
+async function exportGuru() {
+  const list = await ambilGuruDariSheets();
+  if (!list || !list.length) { alert("Belum ada guru terdaftar."); return; }
+  let csv = "Mapel,Kelas,Nama Guru\n";
+  list.forEach(g => { csv += [g.mapel, g.kelas, g.guru].map(q).join(",") + "\n"; });
+  downloadCSV(csv, "Daftar_Guru_Mapel.csv");
+}
+
+/* ---- 5. Teks info penyimpanan disesuaikan ---- */
+(function () {
+  const ib = document.querySelector("#page-data .card:last-child .info-box");
+  if (ib) ib.innerHTML = "Semua nilai & daftar guru tersimpan di <b>Google Sheets</b> (tab <b>Nilai</b> dan <b>Guru</b>), " +
+    "jadi bisa diisi dari perangkat guru mana pun. Kamu juga bisa membuka Google Sheets-nya langsung untuk diolah di Excel/Sheets.";
+})();
+</script>
+
+</body>
+</html>
